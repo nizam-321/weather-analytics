@@ -23,12 +23,14 @@ interface WeatherState {
   data: WeatherData | null;
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
+  unit: 'C' | 'F';
 }
 
 const initialState: WeatherState = {
   data: null,
   status: 'idle',
   error: null,
+  unit: 'C',
 };
 
 export const fetchWeather = createAsyncThunk(
@@ -53,6 +55,10 @@ const weatherSlice = createSlice({
   name: 'weather',
   initialState,
   reducers: {
+
+    toggleUnit: (state) => {
+      state.unit = state.unit === 'C' ? 'F' : 'C';
+    },
     clearWeatherData: (state) => {
       state.data = null;
       state.status = 'idle';
@@ -75,5 +81,5 @@ const weatherSlice = createSlice({
   },
 });
 
-export const { clearWeatherData } = weatherSlice.actions;
+export const {toggleUnit, clearWeatherData } = weatherSlice.actions;
 export default weatherSlice.reducer;
