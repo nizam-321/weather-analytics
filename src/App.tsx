@@ -9,17 +9,33 @@ import { SearchBar } from "./components/SearchBar";
 function App() {
   const dispatch = useDispatch<AppDispatch>();
 
-  const { data, status, error, unit } = useSelector(
+  const { data, status, error, unit, lastUpdated } = useSelector(
     (state: RootState) => state.weather,
   );
+
+  const handleSmartFetch = (city: string) => {
+    const CACHE_LIMIT = 60000; //
+    const now = Date.now();
+
+    const isSameCity = data?.location.name.toLowerCase() === city.toLowerCase();
+    const isFresh = lastUpdated && now - lastUpdated < CACHE_LIMIT;
+
+    if (isSameCity && isFresh) {
+      console.log("Performance: Using cached data");
+      return;
+    }
+
+    dispatch(fetchWeather(city));
+  };
 
   const defaultCity = "Delhi";
 
   useEffect(() => {
     const cityToFetch = data?.location.name || defaultCity;
+    handleSmartFetch(cityToFetch);
 
     const interval = setInterval(() => {
-      dispatch(fetchWeather(cityToFetch));
+      handleSmartFetch(cityToFetch);
     }, 60000);
 
     return () => clearInterval(interval);
@@ -64,12 +80,6 @@ function App() {
           <div className="mb-6">
             <SearchBar />
           </div>
-
-          {status === "loading" && !data && (
-            <div className="space-y-4">
-              <WeatherSkeleton />
-            </div>
-          )}
 
           {status === "loading" && !data && (
             <div className="space-y-4">

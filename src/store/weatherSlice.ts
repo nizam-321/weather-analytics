@@ -24,6 +24,7 @@ interface WeatherState {
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
   unit: 'C' | 'F';
+  lastUpdated: number | null;
 }
 
 const initialState: WeatherState = {
@@ -31,6 +32,7 @@ const initialState: WeatherState = {
   status: 'idle',
   error: null,
   unit: 'C',
+  lastUpdated: null,
 };
 
 export const fetchWeather = createAsyncThunk(
@@ -73,6 +75,7 @@ const weatherSlice = createSlice({
       .addCase(fetchWeather.fulfilled, (state, action: PayloadAction<WeatherData>) => {
         state.status = 'succeeded';
         state.data = action.payload;
+        state.lastUpdated = Date.now();
       })
       .addCase(fetchWeather.rejected, (state, action) => {
         state.status = 'failed';
