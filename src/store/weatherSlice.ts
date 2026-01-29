@@ -42,6 +42,7 @@ interface WeatherData {
 
 interface WeatherState {
   data: WeatherData | null;
+  favorites: string[];
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
   unit: 'C' | 'F';
@@ -50,6 +51,7 @@ interface WeatherState {
 
 const initialState: WeatherState = {
   data: null,
+  favorites: JSON.parse(localStorage.getItem('weather_favs') || '[]'),
   status: 'idle',
   error: null,
   unit: 'C',
@@ -85,8 +87,19 @@ const weatherSlice = createSlice({
     clearWeatherData: (state) => {
       state.data = null;
       state.status = 'idle';
+    },
+    addFavorite: (state, action: PayloadAction<string>) => {
+      if (!state.favorites.includes(action.payload)) {
+        state.favorites.push(action.payload);
+        localStorage.setItem('weather_favs', JSON.stringify(state.favorites));
+      }
+    },
+    removeFavorite: (state, action: PayloadAction<string>) => {
+      state.favorites = state.favorites.filter(city => city !== action.payload);
+      localStorage.setItem('weather_favs', JSON.stringify(state.favorites));
     }
   },
+
   extraReducers: (builder) => {
     builder
       .addCase(fetchWeather.pending, (state) => {
@@ -105,5 +118,5 @@ const weatherSlice = createSlice({
   },
 });
 
-export const {toggleUnit, clearWeatherData } = weatherSlice.actions;
+export const {toggleUnit, clearWeatherData, addFavorite, removeFavorite } = weatherSlice.actions;
 export default weatherSlice.reducer;

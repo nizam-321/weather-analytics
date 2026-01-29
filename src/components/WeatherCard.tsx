@@ -1,4 +1,8 @@
 import { Wind, Droplets } from 'lucide-react';
+import { Heart } from 'lucide-react';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState } from '../store';
+import { addFavorite, removeFavorite } from '../store/weatherSlice';
 
 interface WeatherCardProps {
   city: string;
@@ -11,6 +15,17 @@ interface WeatherCardProps {
 }
 
 export const WeatherCard = ({ city, temp, unit, condition, humidity, wind, icon }: WeatherCardProps) => {
+    const dispatch = useDispatch();
+    const favorites = useSelector((state: RootState) => state.weather.favorites);
+    const isFavorite = favorites.includes(city);
+
+const handleFavorite = () => {
+  if (isFavorite) {
+    dispatch(removeFavorite(city));
+  } else {
+    dispatch(addFavorite(city));
+  }
+};
   return (
     <div className="bg-white p-4 transition-all border-b border-gray-100">
       <div className="flex justify-between items-center">
@@ -28,6 +43,13 @@ export const WeatherCard = ({ city, temp, unit, condition, humidity, wind, icon 
       </div>
 
       <div className="flex gap-4 mt-3 text-[12px] text-gray-400 font-medium">
+        <button onClick={handleFavorite} className="ml-2 focus:outline-none">
+  <Heart 
+    size={20} 
+    fill={isFavorite ? "#ef4444" : "none"} 
+    color={isFavorite ? "#ef4444" : "#94a3b8"} 
+  />
+</button>
         <div className="flex items-center gap-1">
           <Droplets size={14} strokeWidth={2.5} /> {humidity}%
         </div>
