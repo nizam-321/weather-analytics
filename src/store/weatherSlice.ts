@@ -36,14 +36,15 @@ export const fetchWeather = createAsyncThunk(
   async (city: string, { rejectWithValue }) => {
     try {
       const apiKey = import.meta.env.VITE_WEATHER_API_KEY;
-      if (!apiKey) throw new Error("API Key missing");
-
+      
       const res = await axios.get(
         `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=no`
       );
+      
       return res.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.error?.message || "Failed to fetch weather");
+      const message = error.response?.data?.error?.message || "City not found or API error";
+      return rejectWithValue(message);
     }
   }
 );

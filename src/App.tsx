@@ -24,7 +24,7 @@ function App() {
   }, [dispatch]);
 
   return (
-    <div className="min-h-screen bg-slate-900 py-10 px-5">
+    <div className="min-h-screen bg-black py-10 px-5">
       <div className="max-w-4xl mx-auto">
         <header className="flex justify-between items-center mb-10">
           <h1 className="text-3xl font-bold text-white">Weather Analytics</h1>
