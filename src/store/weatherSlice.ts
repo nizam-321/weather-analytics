@@ -16,6 +16,27 @@ interface WeatherData {
     wind_kph: number;
     pressure_mb: number;
     uv: number;
+    vis_km: number;
+    dewpoint_c: number;
+    dewpoint_f: number;
+  };
+  forecast: {
+    forecastday: Array<{
+      date: string;
+      day: {
+        maxtemp_c: number;
+        mintemp_c: number;
+        avgtemp_c: number;
+        condition: { text: string; icon: string };
+        daily_chance_of_rain: number;
+      };
+      hour: Array<{ 
+        time: string;
+        temp_c: number;
+        temp_f: number;
+        condition: { text: string; icon: string };
+      }>;
+    }>;
   };
 }
 
@@ -41,8 +62,8 @@ export const fetchWeather = createAsyncThunk(
     try {
       const apiKey = import.meta.env.VITE_WEATHER_API_KEY;
       
-      const res = await axios.get(
-        `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=no`
+    const res = await axios.get(
+        `https://api.weatherapi.com/v1/forecast.json?key=${apiKey}&q=${city}&days=7&aqi=no&alerts=no`
       );
       
       return res.data;

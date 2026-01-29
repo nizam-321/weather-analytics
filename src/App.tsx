@@ -5,6 +5,8 @@ import { fetchWeather, toggleUnit } from "./store/weatherSlice";
 import { WeatherCard } from "./components/WeatherCard";
 import { WeatherSkeleton } from "./components/WeatherSkeleton";
 import { SearchBar } from "./components/SearchBar";
+import  { WeatherChart } from "./components/WeatherChart";
+import { ForecastList } from "./components/ForecastList";
 
 function App() {
   const dispatch = useDispatch<AppDispatch>();
@@ -106,6 +108,8 @@ function App() {
               />
             </div>
           )}
+          <WeatherChart />
+          <ForecastList />
         </main>
       </div>
     </div>
