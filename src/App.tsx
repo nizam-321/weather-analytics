@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "./store";
 import { fetchWeather, toggleUnit } from "./store/weatherSlice";
@@ -13,8 +13,8 @@ function App() {
     (state: RootState) => state.weather,
   );
 
-  const handleSmartFetch = (city: string) => {
-    const CACHE_LIMIT = 60000; //
+  const handleSmartFetch = useCallback((city: string) => {
+    const CACHE_LIMIT = 60000;
     const now = Date.now();
 
     const isSameCity = data?.location.name.toLowerCase() === city.toLowerCase();
@@ -24,10 +24,9 @@ function App() {
       console.log("Performance: Using cached data");
       return;
     }
-
+    console.log("Fetching from API... ");
     dispatch(fetchWeather(city));
-  };
-
+  }, [data, lastUpdated, dispatch]);
   const defaultCity = "Delhi";
 
   useEffect(() => {
@@ -39,7 +38,7 @@ function App() {
     }, 60000);
 
     return () => clearInterval(interval);
-  }, [dispatch, data?.location.name]);
+  }, [handleSmartFetch, data?.location.name]);
 
   return (
     <div className="min-h-screen bg-white py-12 px-6">
