@@ -4,6 +4,7 @@ import type { AppDispatch, RootState } from "./store";
 import { fetchWeather, toggleUnit } from "./store/weatherSlice";
 import { WeatherCard } from "./components/WeatherCard";
 import { WeatherSkeleton } from "./components/WeatherSkeleton";
+import { SearchBar } from "./components/SearchBar";
 
 function App() {
   const dispatch = useDispatch<AppDispatch>();
@@ -15,21 +16,23 @@ function App() {
   const defaultCity = "Delhi";
 
   useEffect(() => {
-    dispatch(fetchWeather(defaultCity));
+    const cityToFetch = data?.location.name || defaultCity;
 
     const interval = setInterval(() => {
-      dispatch(fetchWeather(defaultCity));
-    }, 60000); 
+      dispatch(fetchWeather(cityToFetch));
+    }, 60000);
 
     return () => clearInterval(interval);
-  }, [dispatch]);
+  }, [dispatch, data?.location.name]);
 
   return (
     <div className="min-h-screen bg-white py-12 px-6">
       <div className="max-w-3xl mx-auto">
         <header className="flex justify-between items-end mb-12 border-b border-gray-100 pb-6">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Weather</h1>
+            <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">
+              Weather
+            </h1>
             <p className="text-sm text-gray-400">Analytics Dashboard</p>
           </div>
 
@@ -58,6 +61,16 @@ function App() {
         </header>
 
         <main>
+          <div className="mb-6">
+            <SearchBar />
+          </div>
+
+          {status === "loading" && !data && (
+            <div className="space-y-4">
+              <WeatherSkeleton />
+            </div>
+          )}
+
           {status === "loading" && !data && (
             <div className="space-y-4">
               <WeatherSkeleton />
