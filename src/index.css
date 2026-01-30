@@ -1,13 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
 
-.recharts-surface,
-.recharts-curve:focus,
-.recharts-wrapper:focus,
-svg:focus {
-    outline: none !important;
-    border: none !important;
-}
 
-.recharts-layer {
-    outline: none !important;
+body {
+  font-family: "Urbanist", sans-serif;
 }

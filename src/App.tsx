@@ -1,110 +1,136 @@
-import { useEffect, useCallback } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Routes, Route, Link, useLocation } from "react-router-dom";
-import { Heart } from "lucide-react";
-import type { AppDispatch, RootState } from "./store";
-import { fetchWeather, toggleUnit } from "./store/weatherSlice";
-import { WeatherCard } from "./components/WeatherCard";
-import { WeatherSkeleton } from "./components/WeatherSkeleton";
-import { SearchBar } from "./components/SearchBar";
-import { WeatherChart } from "./components/WeatherChart";
-import { ForecastList } from "./components/ForecastList";
-import { FavoritesPage } from "./pages/FavoritesPage";
+import { Link, Routes, Route } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState, AppDispatch } from './store';
+import { toggleUnit, fetchWeatherByCity } from './store/weatherSlice';
+
+import { CityDetailPage } from './pages/CityDetailPage';
+import { CityWeatherCard } from './components/CityWeatherCard';
+import { SearchBar } from './components/SearchBar';
+
+
+import { useEffect } from 'react';
+
+const DEFAULT_CITIES = ['Delhi', 'Mumbai', 'London'];
 
 function App() {
   const dispatch = useDispatch<AppDispatch>();
-  const location = useLocation();
 
-  const { data, status, error, unit, lastUpdated, favorites } = useSelector(
-    (state: RootState) => state.weather,
+  const { favorites, unit } = useSelector(
+    (state: RootState) => state.weather
   );
 
-  const handleSmartFetch = useCallback((city: string) => {
-    const CACHE_LIMIT = 60000;
-    const now = Date.now();
-    const isSameCity = data?.location.name.toLowerCase() === city.toLowerCase();
-    const isFresh = lastUpdated && now - lastUpdated < CACHE_LIMIT;
-
-    if (isSameCity && isFresh) return;
-    dispatch(fetchWeather(city));
-  }, [data, lastUpdated, dispatch]);
 
   useEffect(() => {
-    const defaultCity = "Delhi";
-    const cityToFetch = data?.location.name || defaultCity;
-    handleSmartFetch(cityToFetch);
-  }, [handleSmartFetch]);
+    DEFAULT_CITIES.forEach((city) => {
+      dispatch(fetchWeatherByCity(city));
+    });
+  }, [dispatch]);
+
+
+  useEffect(() => {
+    if (favorites && favorites.length > 0) {
+      favorites.forEach((city) => dispatch(fetchWeatherByCity(city)));
+    }
+  }, [dispatch, favorites]);
+
+  // Poll displayed cities every 60s to ensure data is not older than 60s.
+  useEffect(() => {
+    const POLL_MS = 60_000;
+    const tick = () => {
+      console.debug('[weather][poll] heartbeat - refreshing displayed cities (force)');
+      const citiesToFetch = Array.from(new Set([...DEFAULT_CITIES, ...(favorites || [])]));
+      citiesToFetch.forEach((c) => dispatch(fetchWeatherByCity({ city: c, force: true })));
+    };
+
+    // run immediately then start interval
+    tick();
+    const id = setInterval(tick, POLL_MS);
+    return () => clearInterval(id);
+  }, [dispatch, favorites]);
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 px-6 py-4">
-        <div className="max-w-3xl mx-auto flex justify-between items-center">
-          <Link to="/" className="flex items-center gap-2 group">
-            <span className="text-xl text-gray-900">Weather</span>
+    <div className="min-h-screen bg-gray-50/60">
+
+      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-gray-100 px-6 py-4">
+        <div className="max-w-5xl mx-auto flex justify-between items-center">
+          <Link to="/" className="text-xl font-bold text-gray-900">
+            Weather Analytics
           </Link>
 
           <div className="flex items-center gap-4">
-            <Link to="/favorites" className="relative p-2 hover:bg-gray-100 rounded-full transition-colors">
-              <Heart 
-                size={22} 
-                className={location.pathname === "/favorites" ? "text-red-500 fill-red-500" : "text-gray-400"} 
-              />
-              {favorites.length > 0 && (
-                <span className="absolute top-1 right-1 bg-red-500 text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">
-                  {favorites.length}
-                </span>
-              )}
-            </Link>
 
             <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
               <button
-                onClick={() => unit !== "C" && dispatch(toggleUnit())}
-                className={`px-3 py-1 rounded-lg text-[10px] font-bold transition-all ${unit === "C" ? "bg-white shadow-sm text-blue-600" : "text-gray-400"}`}
-              >°C</button>
+                onClick={() => unit !== 'C' && dispatch(toggleUnit())}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                  unit === 'C'
+                    ? 'bg-white shadow text-blue-600'
+                    : 'text-gray-400'
+                }`}
+              >
+                °C
+              </button>
               <button
-                onClick={() => unit !== "F" && dispatch(toggleUnit())}
-                className={`px-3 py-1 rounded-lg text-[10px] font-bold transition-all ${unit === "F" ? "bg-white shadow-sm text-blue-600" : "text-gray-400"}`}
-              >°F</button>
+                onClick={() => unit !== 'F' && dispatch(toggleUnit())}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                  unit === 'F'
+                    ? 'bg-white shadow text-blue-600'
+                    : 'text-gray-400'
+                }`}
+              >
+                °F
+              </button>
             </div>
           </div>
         </div>
       </nav>
 
-      <div className="max-w-3xl mx-auto py-8 px-6">
+
+      <main className="max-w-5xl mx-auto px-6 py-8">
         <Routes>
-          <Route path="/" element={
-            <main className="space-y-6">
-              <SearchBar />
-              
-              {status === "loading" && !data && <WeatherSkeleton />}
-              
-              {status === "failed" && (
-                <div className="bg-red-50 text-red-600 p-4 rounded-2xl text-sm border border-red-100">
-                  {error}
+          <Route
+            path="/"
+            element={
+              <div className="space-y-8">
+                <SearchBar />
+                    {favorites.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mb-2">
+                        {favorites.map((f) => (
+                          <div key={f} className="flex items-center gap-2 bg-white px-3 py-1 rounded-full border border-gray-100 text-sm">
+                            <Link
+                              to={`/weather/${encodeURIComponent(f)}`}
+                              className="text-gray-700 hover:underline"
+                            >
+                              {f}
+                            </Link>
+                            <button
+                              onClick={() => dispatch({ type: 'weather/removeFavorite', payload: f })}
+                              aria-label={`Remove ${f} from favorites`}
+                              className="text-gray-400 hover:text-red-500"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {DEFAULT_CITIES.map((city) => (
+                    <CityWeatherCard key={city} cityName={city} />
+                  ))}
+
+                  {favorites.map((city) => (
+                    <CityWeatherCard key={city} cityName={city} />
+                  ))}
                 </div>
-              )}
+              </div>
+            }
+          />
+          <Route path="/weather/:cityName" element={<CityDetailPage />} />
 
-              {data && (
-                <>
-                  <WeatherCard
-                    city={data.location.name}
-                    temp={unit === "C" ? data.current.temp_c : data.current.temp_f}
-                    unit={unit}
-                    condition={data.current.condition.text}
-                    humidity={data.current.humidity}
-                    wind={data.current.wind_kph}
-                    icon={data.current.condition.icon}
-                  />
-                  <WeatherChart />
-                  <ForecastList />
-                </>
-              )}
-            </main>
-          } />
-
-          <Route path="/favorites" element={<FavoritesPage />} />
         </Routes>
-      </div>
+      </main>
     </div>
   );
 }
