@@ -106,7 +106,7 @@ export const WeatherChart = memo(({ cityName }: WeatherChartProps) => {
             />
 
             <Area
-              type="modulo" 
+              type="monotone" 
               dataKey={metric}
               stroke={activeConfig[metric].color}
               fill="url(#chartGradient)"
