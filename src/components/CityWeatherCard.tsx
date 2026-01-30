@@ -72,7 +72,7 @@ export const CityWeatherCard = ({ cityName }: CityWeatherCardProps) => {
 
       <div className="flex items-center gap-4 mt-6">
         <span className="text-5xl font-extralight text-gray-900 tracking-tighter">
-          {Math.round(temperature)}°
+          {Math.round(temperature)}°{unit}
         </span>
         <img
           src={condition.icon}
