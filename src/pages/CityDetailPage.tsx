@@ -44,7 +44,7 @@ export const CityDetailPage = () => {
         <div className="flex items-center gap-6">
           <div className="text-right">
             <span className="text-6xl font-extralight text-gray-900">
-              {Math.round(unit === 'C' ? current.temp_c : current.temp_f)}°
+              {Math.round(unit === 'C' ? current.temp_c : current.temp_f)}°{unit}
             </span>
             <p className="text-xs font-medium text-blue-400 uppercase tracking-widest mt-1">
               {current.condition.text}
